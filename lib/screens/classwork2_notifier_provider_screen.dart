@@ -1,10 +1,68 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class Classwork2NotifierProviderScreen extends StatelessWidget {
+class Student {
+  final String name;
+  final String gender;
+  final String department;
+
+  Student({required this.name, required this.gender, required this.department});
+}
+
+class StudentNotifier extends Notifier<List<Student>> {
+  @override
+  List<Student> build() => [];
+
+  void addStudent(Student student) {
+    state = [...state, student];
+  }
+}
+
+final studentNotifierProvider =
+    NotifierProvider<StudentNotifier, List<Student>>(StudentNotifier.new);
+
+class Classwork2NotifierProviderScreen extends ConsumerStatefulWidget {
   const Classwork2NotifierProviderScreen({super.key});
 
   @override
+  ConsumerState<Classwork2NotifierProviderScreen> createState() =>
+      _Classwork2NotifierProviderScreenState();
+}
+
+class _Classwork2NotifierProviderScreenState
+    extends ConsumerState<Classwork2NotifierProviderScreen> {
+  final nameController = TextEditingController();
+
+  String? selectedGender;
+  String? selectedDepartment;
+
+  void addStudent() {
+    if (nameController.text.isEmpty ||
+        selectedGender == null ||
+        selectedDepartment == null) {
+      return;
+    }
+
+    ref
+        .read(studentNotifierProvider.notifier)
+        .addStudent(
+          Student(
+            name: nameController.text,
+            gender: selectedGender!,
+            department: selectedDepartment!,
+          ),
+        );
+
+    nameController.clear();
+    selectedGender = null;
+    selectedDepartment = null;
+    setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final students = ref.watch(studentNotifierProvider);
+
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
@@ -20,10 +78,10 @@ class Classwork2NotifierProviderScreen extends StatelessWidget {
         ),
         child: SafeArea(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // AppBar
               Padding(
-                padding: const EdgeInsets.all(12.0),
+                padding: const EdgeInsets.all(12),
                 child: Row(
                   children: [
                     IconButton(
@@ -42,100 +100,49 @@ class Classwork2NotifierProviderScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: TextFormField(
-                  style: const TextStyle(color: Colors.white),
-                  decoration: InputDecoration(
-                    labelText: 'Full Name',
-                    labelStyle: const TextStyle(color: Colors.white70),
-                    hintText: 'Enter full name',
-                    hintStyle: const TextStyle(color: Colors.white38),
-                    filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.15),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    prefixIcon: const Icon(Icons.person, color: Colors.white70),
-                  ),
-                ),
+
+              // Name
+              _textField(
+                controller: nameController,
+                label: 'Full Name',
+                icon: Icons.person,
               ),
+
               const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: DropdownButtonFormField<String>(
-                  dropdownColor: Colors.deepPurple.shade700,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: InputDecoration(
-                    labelText: 'Gender',
-                    labelStyle: const TextStyle(color: Colors.white70),
-                    filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.15),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    prefixIcon: const Icon(Icons.wc, color: Colors.white70),
-                  ),
-                  hint: const Text(
-                    'Select gender',
-                    style: TextStyle(color: Colors.white38),
-                  ),
-                  items: const [
-                    DropdownMenuItem(value: 'Male', child: Text('Male')),
-                    DropdownMenuItem(value: 'Female', child: Text('Female')),
-                    DropdownMenuItem(value: 'Other', child: Text('Other')),
-                  ],
-                  onChanged: (value) {},
-                ),
+
+              // Gender
+              _dropdown(
+                label: 'Gender',
+                icon: Icons.wc,
+                value: selectedGender,
+                items: const ['Male', 'Female', 'Other'],
+                onChanged: (v) => setState(() => selectedGender = v),
               ),
+
               const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: DropdownButtonFormField<String>(
-                  dropdownColor: Colors.deepPurple.shade700,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: InputDecoration(
-                    labelText: 'Department',
-                    labelStyle: const TextStyle(color: Colors.white70),
-                    filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.15),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    prefixIcon: const Icon(
-                      Icons.business,
-                      color: Colors.white70,
-                    ),
-                  ),
-                  hint: const Text(
-                    'Select department',
-                    style: TextStyle(color: Colors.white38),
-                  ),
-                  items: const [
-                    DropdownMenuItem(value: 'IT', child: Text('IT')),
-                    DropdownMenuItem(value: 'CS', child: Text('CS')),
-                    DropdownMenuItem(value: 'EC', child: Text('EC')),
-                    DropdownMenuItem(value: 'ME', child: Text('ME')),
-                    DropdownMenuItem(value: 'CE', child: Text('CE')),
-                  ],
-                  onChanged: (value) {},
-                ),
+
+              // Department
+              _dropdown(
+                label: 'Department',
+                icon: Icons.business,
+                value: selectedDepartment,
+                items: const ['IT', 'CS', 'EC', 'ME', 'CE'],
+                onChanged: (v) => setState(() => selectedDepartment = v),
               ),
-              const SizedBox(height: 32),
+
+              const SizedBox(height: 24),
+
+              // Add Button
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
-                    onPressed: () {},
+                    onPressed: addStudent,
                     icon: const Icon(Icons.person_add),
                     label: const Text('Add Student'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green,
-                      foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -144,18 +151,97 @@ class Classwork2NotifierProviderScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 32),
-              const Center(
-                child: Text(
-                  'No Data',
-                  style: TextStyle(color: Colors.white70, fontSize: 16),
-                ),
+
+              const SizedBox(height: 24),
+
+              // Result
+              Expanded(
+                child: students.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'No Data',
+                          style: TextStyle(color: Colors.white70, fontSize: 16),
+                        ),
+                      )
+                    : ListView.builder(
+                        itemCount: students.length,
+                        itemBuilder: (_, index) {
+                          final s = students[index];
+                          return Card(
+                            color: Colors.white.withValues(alpha: 0.15),
+                            margin: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 6,
+                            ),
+                            child: ListTile(
+                              title: Text(
+                                s.name,
+                                style: const TextStyle(color: Colors.white),
+                              ),
+                              subtitle: Text(
+                                '${s.gender} • ${s.department}',
+                                style: const TextStyle(color: Colors.white70),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
               ),
-              const Expanded(child: SizedBox()),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _textField({
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: TextFormField(
+        controller: controller,
+        style: const TextStyle(color: Colors.white),
+        decoration: _decoration(label, icon),
+      ),
+    );
+  }
+
+  Widget _dropdown({
+    required String label,
+    required IconData icon,
+    required List<String> items,
+    required String? value,
+    required ValueChanged<String?> onChanged,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: DropdownButtonFormField<String>(
+        value: value,
+        dropdownColor: Colors.deepPurple.shade700,
+        style: const TextStyle(color: Colors.white),
+        decoration: _decoration(label, icon),
+        items: items
+            .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+            .toList(),
+        onChanged: onChanged,
+      ),
+    );
+  }
+
+  InputDecoration _decoration(String label, IconData icon) {
+    return InputDecoration(
+      labelText: label,
+      labelStyle: const TextStyle(color: Colors.white70),
+      filled: true,
+      fillColor: Colors.white.withValues(alpha: 0.15),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+      prefixIcon: Icon(icon, color: Colors.white70),
     );
   }
 }
